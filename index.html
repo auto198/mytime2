@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>MyTime</title>
+<meta name="claude:search" content="MyTime is an offline-first daily planner in Bengali with a 24-hour circular clock ring, live countdown, streak counter, weekly progress, full-screen alarm with Start, Snooze and Skip, and reports. Bright white design with soft gradients, like a habit tracker or routine planner.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--tx:#171a2e;--mu:#8087a2;--line:#eef0f7;--soft:#f6f7fc;--ac:#6d5efc;--grad:linear-gradient(135deg,#6d5efc,#b05cff 60%,#ff7ab6);--ok:#12b76a;--bad:#f04466;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--tx);font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;font-size:16px;background:radial-gradient(520px 300px at 100% -5%,#ebe7ff 0,transparent 70%),radial-gradient(460px 260px at -10% 8%,#ffe8f2 0,transparent 70%),#fff;background-attachment:fixed}
+#app{max-width:480px;margin:0 auto;padding:18px 18px 130px;min-height:100vh}
+h1{font-size:25px;margin:0;font-weight:700;line-height:1.25}h2{font-size:17px;margin:26px 0 12px;font-weight:700}
+.mu{color:var(--mu);font-size:14px}.row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.an .rise{animation:up .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*70ms)}
+button{font:inherit;border:0;border-radius:16px;padding:12px 18px;cursor:pointer;background:var(--soft);color:var(--tx);font-weight:500;transition:transform .15s}
+button:active{transform:scale(.96)}button.p{background:var(--grad);color:#fff;box-shadow:0 8px 20px rgba(109,94,252,.3)}button.w{width:100%}button.sm{padding:7px 13px;font-size:13px;border-radius:11px}
+.top{display:flex;justify-content:space-between;align-items:flex-start}.ib{width:42px;height:42px;padding:0;border-radius:14px;background:#fff;box-shadow:0 2px 10px rgba(30,30,80,.08);font-size:18px}
+.streak{display:inline-flex;gap:6px;align-items:center;margin-top:8px;padding:5px 12px;border-radius:20px;background:#fff3e6;color:#d9700b;font-size:14px;font-weight:600}
+.week{display:flex;justify-content:space-between;margin-top:18px}.wd{text-align:center;font-size:12px;color:var(--mu)}
+.wr{width:40px;height:40px;border-radius:50%;margin-top:6px;display:grid;place-items:center;position:relative}.wr b{position:absolute;inset:4px;background:#fff;border-radius:50%;display:grid;place-items:center;font-size:14px;color:var(--tx)}
+.wd.t .wr{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ac)}.wd.t{color:var(--ac);font-weight:600}
+.hero{position:relative;width:min(100%,320px);margin:20px auto 0}.hero svg{width:100%;display:block;overflow:visible}
+.ctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 62px}
+.clk{font-size:36px;font-weight:700;letter-spacing:-.5px;line-height:1}.clk small{font-size:15px;color:var(--mu);font-weight:500}
+.cn{font-size:15px;font-weight:600;margin-top:8px}
+.cdv{font-size:24px;font-weight:700;margin-top:4px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.glass{background:#fff;border-radius:22px;box-shadow:0 6px 24px rgba(40,40,100,.07);padding:16px}
+.pbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:10px}.pbar i{display:block;height:100%;background:var(--grad);border-radius:6px;transition:width .6s}
+.tl{position:relative;padding-left:8px}.tl:before{content:"";position:absolute;left:21px;top:12px;bottom:12px;width:2px;background:var(--line)}
+.ti{display:flex;gap:12px;margin-bottom:12px;position:relative}
+.nd{width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;flex:none;margin-top:16px;z-index:1}
+.nd.done{background:var(--ok);border-color:var(--ok);color:#fff}.nd.missed,.nd.notdone{border-color:#f7b4c2;color:var(--bad)}.nd.skipped{color:var(--mu)}
+.nd.running,.nd.due{border-color:var(--ac);animation:pl 1.6s infinite}.nd.running:after,.nd.due:after{content:"";width:10px;height:10px;border-radius:50%;background:var(--ac)}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(109,94,252,.45)}100%{box-shadow:0 0 0 12px rgba(109,94,252,0)}}
+.tc{flex:1;min-width:0;background:#fff;border-radius:20px;padding:13px 14px;box-shadow:0 4px 18px rgba(40,40,100,.06);display:flex;gap:12px;align-items:center;border:1.5px solid transparent}
+.tc.cur{border-color:#cfc9ff;box-shadow:0 8px 26px rgba(109,94,252,.18)}
+.ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:23px;flex:none}
+.tc b{display:block;font-weight:600}.tc.dn b{text-decoration:line-through;color:var(--mu)}
+.tag{font-size:12px;padding:3px 10px;border-radius:20px;background:var(--soft);color:var(--mu);white-space:nowrap}.tag.g{background:#e6f7ee;color:var(--ok)}.tag.r{background:#fde8ed;color:var(--bad)}.tag.b{background:#eeebff;color:var(--ac)}
+.q{margin-top:20px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#f1eeff,#fff0f7);font-size:14px;color:#5b4fd6}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 32px),340px);background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-radius:28px;box-shadow:0 10px 34px rgba(40,40,100,.16);display:flex;align-items:center;justify-content:space-around;padding:8px 10px;z-index:10}
+nav .nb{background:none;box-shadow:none;color:var(--mu);font-size:12px;padding:6px 14px}nav .nb span{display:block;font-size:20px}nav .nb.on{color:var(--ac);font-weight:600}
+nav .add{width:56px;height:56px;border-radius:50%;padding:0;font-size:30px;margin-top:-30px;background:var(--grad);color:#fff;box-shadow:0 10px 24px rgba(109,94,252,.4)}
+input,textarea{font:inherit;width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--tx)}input:focus,textarea:focus{outline:none;border-color:var(--ac)}
+label{display:block;font-size:13px;color:var(--mu);margin:14px 0 6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{padding:8px 13px;border-radius:13px;border:1.5px solid var(--line);background:#fff;font-size:14px;cursor:pointer}.chip.on{border-color:var(--ac);background:#eeebff;color:var(--ac)}
+.dot{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line);padding:0}.dot.on{box-shadow:0 0 0 2.5px var(--tx)}
+#sheet,#ov{position:fixed;inset:0;display:none;z-index:20}
+#sheet{background:rgba(20,22,50,.35);align-items:flex-end;justify-content:center}#sheet.show{display:flex}
+#sheet>div{background:#fff;width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:30px 30px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom,0px));animation:up .35s}
+#ov{background:radial-gradient(600px 400px at 50% 30%,#ece8ff,#fff 70%);z-index:30;text-align:center;flex-direction:column;align-items:center;justify-content:center;padding:30px}#ov.show{display:flex}
+.rp{position:relative;width:130px;height:130px;display:grid;place-items:center;font-size:64px}.rp i{position:absolute;inset:0;border-radius:50%;border:3px solid var(--ac);animation:rg 2s infinite;opacity:0}.rp i:nth-child(2){animation-delay:.6s}.rp i:nth-child(3){animation-delay:1.2s}
+@keyframes rg{0%{transform:scale(.6);opacity:.6}100%{transform:scale(1.7);opacity:0}}
+#ov h1{font-size:28px;margin:22px 0 6px}.btns{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px;margin-top:30px}
+.warn{background:#fff4e5;color:#b45309;padding:10px 14px;border-radius:12px;font-size:14px;margin-top:14px}
+.bars{display:flex;align-items:flex-end;justify-content:space-between;height:150px;margin-top:14px}.bc{flex:1;text-align:center;font-size:12px;color:var(--mu)}
+.bc i{display:block;width:60%;margin:0 auto 6px;border-radius:10px 10px 4px 4px;background:#e5e2ff;min-height:6px;transition:height .8s cubic-bezier(.2,.8,.2,1)}.bc.t i{background:var(--grad)}
+.stat{flex:1;text-align:center;padding:14px 6px;border-radius:20px;background:#fff;box-shadow:0 4px 18px rgba(40,40,100,.06)}.stat b{display:block;font-size:22px}
+.rep{display:flex;align-items:center;gap:10px;margin:12px 0}.rep .tr{height:9px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px}.rep .tr i{display:block;height:100%;border-radius:6px}
+.empty{text-align:center;color:var(--mu);padding:20px 6px}.empty div{font-size:52px}
+textarea{height:100px;font-size:12px;font-family:monospace}
+.cf{position:fixed;left:50%;top:45%;font-size:24px;pointer-events:none;z-index:40;animation:cf 1.2s ease-out forwards}
+@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheet"><div id="sh"></div></div>
+<div id="ov"></div>
+<script>
+const $=s=>document.querySelector(s);
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const tm=m=>{const h=Math.floor(m/60)%24,mm=m%60;const ap=h<5?'রাত':h<12?'সকাল':h<16?'দুপুর':h<18?'বিকাল':h<20?'সন্ধ্যা':'রাত';return ap+' '+bn(h%12||12)+':'+bn(pad(mm))};
+const dur=m=>{const h=Math.floor(m/60),mm=Math.round(m%60);return ((h?bn(h)+' ঘণ্টা ':'')+(mm?bn(mm)+' মিনিট':'')).trim()||'০ মিনিট'};
+const DAYS=['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'];
+const MON=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const COLORS=['#6d5efc','#0ea5e9','#10b981','#f59e0b','#f43f5e','#a855f7'];
+const ICONS=['💼','📚','🕌','⚽','📖','😴','🍽️','🧘','🏠','🎯'];
+const PRE=[['কাজ','💼'],['পড়াশোনা','📚'],['নামাজ','🕌'],['খেলাধুলা','⚽'],['ঘুম','😴'],['খাবার','🍽️']];
+const QUOTES=['ছোট ছোট পদক্ষেপেই বড় পরিবর্তন আসে।','আজকের সময়টাই আপনার সবচেয়ে বড় সম্পদ।','পরিকল্পনা করলে দিনটা আপনার হাতে থাকে।','একটু একটু করে এগোলেই লক্ষ্যে পৌঁছানো যায়।','নিজের সময়ের মালিক নিজেই হোন।','আজ যা পারবেন, কাল তার জন্য ধন্যবাদ দেবেন।'];
+const tint=c=>c+'22';
+const kd=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const dkey=()=>kd(new Date());
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+let S={profile:null,tasks:[],log:{}};
+try{const r=JSON.parse(localStorage.getItem('mytime'));if(r)S=r}catch(e){}
+const save=()=>{try{localStorage.setItem('mytime',JSON.stringify(S))}catch(e){}try{schedNative()}catch(e){}};
+const TPL={
+ n:[['ঘুম','😴',5,0,360],['নামাজ ও প্রস্তুতি','🕌',2,360,420],['কাজ','💼',0,540,780],['খাবার ও বিশ্রাম','🍽️',3,780,840],['পড়াশোনা','📚',1,900,1020],['খেলাধুলা','⚽',2,1080,1140]],
+ h:[['ঘুম','😴',5,0,420],['নামাজ','🕌',2,420,450],['গল্প ও পরিবার','🏠',4,600,720],['খেলাধুলা','⚽',2,960,1050],['বই পড়া','📖',1,1140,1200]]};
+let tab='home',ringing=null,snz=null,beepT=null,ac=null,F={},sig='';
+const onDay=(t,d)=>t.days.includes(d);
+const today=()=>S.tasks.filter(t=>onDay(t,new Date().getDay())).sort((a,b)=>a.start-b.start);
+const L=id=>(S.log[dkey()]||{})[id];
+function setL(id,o){const k=dkey();S.log[k]=S.log[k]||{};S.log[k][id]=Object.assign(S.log[k][id]||{},o);save()}
+function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=880;g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.5);o.start();o.stop(ac.currentTime+.5)}catch(e){}try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}}
+function startBeep(){if(MA)return;stopBeep();beep();beepT=setInterval(beep,1200)}function stopBeep(){clearInterval(beepT);beepT=null}
+function status(t){const l=L(t.id),m=nowMin();if(l&&l.s)return l.s;if(m>=t.end)return'missed';if(m>=t.start)return'due';return'wait'}
+function dayStat(d){const wd=d.getDay(),sc=S.tasks.filter(t=>onDay(t,wd)),lg=S.log[kd(d)]||{};let done=0,min=0;sc.forEach(t=>{if(lg[t.id]&&lg[t.id].s==='done'){done++;min+=t.end-t.start}});return{n:sc.length,done,min,p:sc.length?done/sc.length*100:0,any:Object.values(lg).some(x=>x.s==='done')}}
+function streak(){let s=0;for(let i=0;i<400;i++){const d=new Date();d.setDate(d.getDate()-i);if(dayStat(d).any)s++;else if(i>0)break}return s}
+function boom(){for(let i=0;i<26;i++){const e=document.createElement('div');e.className='cf';e.textContent=['🎉','✨','⭐','💜','🌟'][i%5];e.style.setProperty('--x',(Math.random()*340-170)+'px');e.style.setProperty('--y',(Math.random()*-320-40)+'px');e.style.setProperty('--r',(Math.random()*720-360)+'deg');document.body.appendChild(e);setTimeout(()=>e.remove(),1300)}}
+function render(an=true){
+ const a=$('#app');
+ if(!S.profile){a.className='an';a.innerHTML=`<div class="rise" style="padding-top:50px;text-align:center"><div style="display:flex;justify-content:center">${LOGO(96)}</div><h1 style="font-size:32px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent">MyTime</h1><p class="mu">আপনার ২৪ ঘণ্টার প্রতিটি মুহূর্ত সাজান, ইন্টারনেট ছাড়াই।</p></div>
+ <div class="glass rise" style="--i:2;margin-top:20px"><label style="margin-top:0">আপনার নাম</label><input id="pn" placeholder="যেমন: রাফি">
+ <label>ডিফল্ট স্নুজ</label><div class="chips" id="sz"><span class="chip on" data-v="5">৫ মিনিট</span><span class="chip" data-v="10">১০ মিনিট</span></div>
+ <button class="w" style="margin-top:16px" onclick="perm()">🔔 নোটিফিকেশন চালু করুন</button></div>
+ <button class="p w rise" style="--i:3;margin-top:18px;padding:15px" onclick="setup()">শুরু করুন ✨</button>`;
+  document.querySelectorAll('#sz .chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('#sz .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on')});return}
+ a.className=an?'an':'';
+ a.innerHTML=(tab==='home'?home():tab==='rep'?report():tab==='foc'?focus():settings())+`<nav><button class="nb ${tab==='home'?'on':''}" onclick="go('home')"><span>🗓️</span>আজ</button><button class="add" onclick="openForm()">+</button><button class="nb ${tab==='rep'?'on':''}" onclick="go('rep')"><span>📊</span>রিপোর্ট</button><button class="nb ${tab==='foc'?'on':''}" onclick="go('foc')"><span>⏱️</span>ফোকাস</button></nav>`;
+ sig=mkSig();
+}
+function go(t){tab=t;render();scrollTo(0,0)}
+function mkSig(){return nowMin()+'|'+today().map(t=>t.id+status(t)).join()}
+function perm(){try{Notification.requestPermission()}catch(e){}try{nativeInit()}catch(e){}}
+function setup(){const n=$('#pn').value.trim()||'বন্ধু';S.profile={name:n,snooze:+document.querySelector('#sz .on').dataset.v};save();render()}
+function home(){
+ const d=new Date(),m=nowMin(),T=today(),C=2*Math.PI*92;
+ const doneN=T.filter(t=>status(t)==='done').length,st=streak();
+ const cur=T.find(t=>m>=t.start&&m<t.end),next=T.find(t=>t.start>m);
+ const run=T.find(t=>L(t.id)&&L(t.id).s==='running');
+ const arcs=T.map(t=>{const s=status(t);return `<circle cx="120" cy="120" r="92" fill="none" stroke="${t.color}" stroke-width="18" stroke-dasharray="${Math.max(1,(t.end-t.start)/1440*C-2)} ${C}" stroke-dashoffset="${-t.start/1440*C}" transform="rotate(-90 120 120)" opacity="${s==='missed'||s==='notdone'?.3:1}"/>`}).join('');
+ const ang=(m+d.getSeconds()/60)/1440*360;
+ let ctr;
+ if(cur)ctr=`<div style="font-size:30px">${cur.icon}</div><div class="cn">${esc(cur.name)}</div>${run&&run.id===cur.id?'<div class="cdv" id="cd"></div>':'<div class="mu" style="font-size:13px">'+tm(cur.start)+' – '+tm(cur.end)+'</div>'}`;
+ else if(next)ctr=`<div class="mu" style="font-size:12px">পরের কাজ</div><div class="cn" style="margin-top:2px">${next.icon} ${esc(next.name)}</div><div class="mu" style="font-size:13px">${dur(next.start-m)} পরে</div>`;
+ else ctr=`<div style="font-size:30px">🌿</div><div class="cn">ফ্রি সময়</div>`;
+ let hb='';
+ if(cur&&run&&run.id===cur.id)hb=`<button class="w" style="margin-top:16px;padding:14px" onclick="finish('${cur.id}')">✓ কাজ শেষ করুন</button>`;
+ else if(cur&&status(cur)==='due')hb=`<button class="p w" style="margin-top:16px;padding:14px" onclick="setL('${cur.id}',{s:'running'});render()">▶ এখনই শুরু করুন</button>`;
+ const week=[-3,-2,-1,0,1,2,3].map(o=>{const x=new Date();x.setDate(x.getDate()+o);const s=o<=0?dayStat(x):{p:0};return `<div class="wd ${o===0?'t':''}">${DAYS[x.getDay()]}<div class="wr" style="background:conic-gradient(var(--ac) ${s.p}%,#eceef6 0)"><b>${bn(x.getDate())}</b></div></div>`}).join('');
+ const g=m<5*60?'🌙':m<12*60?'🌅':m<16*60?'☀️':m<19*60?'🌇':'🌙';
+ const gt=m<12*60?'সুপ্রভাত':m<16*60?'শুভ দুপুর':m<19*60?'শুভ বিকাল':'শুভ সন্ধ্যা';
+ const list=T.map((t,i)=>{const s=status(t),isC=cur&&cur.id===t.id;
+  const tg={wait:'',due:'<span class="tag b">এখন</span>',running:'<span class="tag b">চলছে</span>',done:'<span class="tag g">সম্পন্ন</span>',missed:'<span class="tag r">মিস</span>',skipped:'<span class="tag">স্কিপ</span>',notdone:'<span class="tag r">অসম্পন্ন</span>'}[s];
+  return `<div class="ti rise" style="--i:${i+4}"><div class="nd ${s}">${s==='done'?'✓':s==='missed'||s==='notdone'?'!':''}</div><div class="tc ${isC?'cur':''} ${s==='done'?'dn':''}" onclick="openForm('${t.id}')"><div class="ic" style="background:${tint(t.color)}">${t.icon}</div><div style="flex:1;min-width:0"><b>${esc(t.name)}</b><span class="mu">${tm(t.start)} · ${dur(t.end-t.start)}</span></div>${tg}</div></div>`}).join('');
+ return `<div class="top rise"><div><div class="mu">${bn(d.getDate())} ${MON[d.getMonth()]}, ${DAYS[d.getDay()]}বার</div><h1>${esc(S.profile.name)}</h1>${st?`<div class="streak">🔥 ${bn(st)} দিনের স্ট্রিক</div>`:''}</div><button class="ib" onclick="go('set')">⚙️</button></div>
+ <div class="week rise" style="--i:1">${week}</div>
+ <div class="hero rise" style="--i:2"><svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="92" fill="none" stroke="#eef0f8" stroke-width="18"/>${arcs}
+ <g id="mk" transform="rotate(${ang} 120 120)"><circle cx="120" cy="28" r="9" fill="#fff" stroke="#6d5efc" stroke-width="4"/></g>
+ <text x="120" y="12" text-anchor="middle" font-size="13">🌙</text><text x="232" y="125" text-anchor="middle" font-size="13">🌅</text><text x="120" y="238" text-anchor="middle" font-size="13">☀️</text><text x="8" y="125" text-anchor="middle" font-size="13">🌇</text></svg>
+ <div class="ctr"><div class="clk" id="clk"></div>${ctr}</div></div>${hb}
+ ${T.length?`<div class="glass rise" style="--i:3;margin-top:20px"><div class="row sp"><b>আজকের অগ্রগতি</b><span class="mu">${bn(doneN)}/${bn(T.length)} সম্পন্ন</span></div><div class="pbar"><i style="width:${doneN/T.length*100}%"></i></div></div>
+ <h2 class="rise" style="--i:4">আজকের শিডিউল</h2><div class="tl">${list}</div>`
+ :`<div class="glass empty rise" style="--i:3;margin-top:24px"><div>🌱</div><b style="color:var(--tx)">আজকের দিন সাজানো শুরু করুন</b><p>একটি টেমপ্লেট নিন, অথবা নিচের + চাপুন।</p><div class="row"><button style="flex:1" onclick="tpl('n')">☀️ সাধারণ দিন</button><button style="flex:1" onclick="tpl('h')">🌴 ছুটির দিন</button></div></div>`}
+ <div class="q rise" style="--i:8">💡 ${QUOTES[Math.floor(d/864e5)%QUOTES.length]}</div>`;
+}
+function live(){
+ const d=new Date(),h=d.getHours()%12||12;
+ const c=$('#clk');if(c)c.innerHTML=bn(h)+':'+bn(pad(d.getMinutes()))+'<small>:'+bn(pad(d.getSeconds()))+'</small>';
+ const mk=$('#mk');if(mk)mk.setAttribute('transform','rotate('+((nowMin()+d.getSeconds()/60)/1440*360)+' 120 120)');
+ const cd=$('#cd'),run=today().find(t=>L(t.id)&&L(t.id).s==='running');
+ if(cd&&run){const r=Math.max(0,run.end*60-(d.getHours()*3600+d.getMinutes()*60+d.getSeconds()));cd.textContent=bn(pad(Math.floor(r/3600)))+':'+bn(pad(Math.floor(r%3600/60)))+':'+bn(pad(r%60))}
+}
+function report(){
+ const T=today();let planned=0,spent=0,done=0;
+ const rows=T.map(t=>{const l=L(t.id)||{};const p=t.end-t.start;let s=0;if(l.s==='done')s=p;else if(l.s==='running')s=Math.max(0,Math.min(p,nowMin()-t.start));planned+=p;spent+=s;if(l.s==='done')done++;
+ return `<div class="rep rise" style="--i:5"><div class="ic" style="background:${tint(t.color)};width:40px;height:40px;font-size:19px">${t.icon}</div><div style="flex:1"><div class="row sp"><span>${esc(t.name)}</span><span class="mu">${dur(s)} / ${dur(p)}</span></div><div class="tr"><i style="width:${p?s/p*100:0}%;background:${t.color}"></i></div></div></div>`}).join('');
+ const ds=[6,5,4,3,2,1,0].map(o=>{const x=new Date();x.setDate(x.getDate()-o);return{d:x,s:dayStat(x),t:o===0}});
+ const mx=Math.max(60,...ds.map(x=>x.s.min));const wt=ds.reduce((a,x)=>a+x.s.min,0);
+ return `<div class="top rise"><div><h1>রিপোর্ট 📊</h1><div class="mu">আপনার সময়ের হিসাব</div></div><button class="ib" onclick="go('set')">⚙️</button></div>
+ <div class="row rise" style="--i:1;margin-top:18px"><div class="stat"><b>🔥 ${bn(streak())}</b><span class="mu">স্ট্রিক</span></div><div class="stat"><b>${bn(done)}/${bn(T.length)}</b><span class="mu">আজ সম্পন্ন</span></div><div class="stat"><b>${dur(spent).split(' ').slice(0,2).join(' ')}</b><span class="mu">আজ ব্যয়িত</span></div></div>
+ <div class="glass rise" style="--i:2;margin-top:18px"><div class="row sp"><b>গত ৭ দিন</b><span class="mu">মোট ${dur(wt)}</span></div><div class="bars">${ds.map(x=>`<div class="bc ${x.t?'t':''}"><i style="height:${Math.max(6,x.s.min/mx*110)}px"></i>${DAYS[x.d.getDay()]}</div>`).join('')}</div></div>
+ <h2 class="rise" style="--i:3">আজ কাজ অনুযায়ী</h2>${rows||'<div class="empty"><div>📭</div>আজ কোনো কাজ নেই</div>'}
+ <h2 class="rise" style="--i:6">ব্যাকআপ ও রিস্টোর</h2><div class="glass rise" style="--i:7"><div class="row" style="flex-wrap:wrap"><button class="sm" onclick="exp('json')">JSON এক্সপোর্ট</button><button class="sm" onclick="exp('csv')">CSV এক্সপোর্ট</button><button class="sm" onclick="imp()">ইমপোর্ট</button></div><textarea id="bk" placeholder="এক্সপোর্ট করা ডাটা এখানে দেখাবে। ইমপোর্টের জন্য JSON এখানে পেস্ট করুন।" style="margin-top:10px"></textarea><div id="bm" class="mu" style="margin-top:6px"></div></div>`;
+}
+function exp(f){let t;if(f==='json')t=JSON.stringify(S);else t='name,start,end,days\n'+S.tasks.map(x=>[x.name,tm(x.start),tm(x.end),x.days.map(d=>DAYS[d]).join('|')].map(v=>'"'+v+'"').join(',')).join('\n');const e=$('#bk');e.value=t;e.select();try{document.execCommand('copy');$('#bm').textContent='কপি হয়েছে — কোথাও সেভ করে রাখুন।'}catch(x){$('#bm').textContent='টেক্সট সিলেক্ট করে কপি করুন।'}}
+function imp(){try{const o=JSON.parse($('#bk').value);if(!o.tasks||!o.profile)throw 0;S=o;save();render();setTimeout(()=>{const m=$('#bm');if(m)m.textContent='রিস্টোর সম্পন্ন ✓'},0)}catch(e){$('#bm').textContent='সঠিক JSON পাওয়া যায়নি।'}}
+function settings(){return `<div class="top rise"><h1>সেটিংস ⚙️</h1><button class="ib" onclick="go('home')">✕</button></div>
+<div class="glass rise" style="--i:1;margin-top:18px"><label style="margin-top:0">নাম</label><input value="${esc(S.profile.name)}" onchange="S.profile.name=this.value;save()">
+<label>ডিফল্ট স্নুজ</label><div class="chips">${[5,10].map(v=>`<span class="chip ${S.profile.snooze===v?'on':''}" onclick="S.profile.snooze=${v};save();try{MA.setSnooze({min:${v}})}catch(e){}render(false)">${bn(v)} মিনিট</span>`).join('')}</div></div>
+<h2 class="rise" style="--i:2">ডেইলি টেমপ্লেট</h2><div class="row rise" style="--i:3"><button style="flex:1;padding:16px" onclick="tpl('n')">☀️ সাধারণ দিন</button><button style="flex:1;padding:16px" onclick="tpl('h')">🌴 ছুটির দিন</button></div><p class="mu">টেমপ্লেট নিলে বর্তমান কাজগুলো বদলে যাবে।</p>
+<h2 class="rise" style="--i:4">অন্যান্য</h2><button class="w rise" style="--i:5" onclick="testAlarm()">🔔 অ্যালার্ম টেস্ট করুন</button><button class="w rise" style="--i:6;margin-top:10px" onclick="nativeTest()">🔧 অ্যালার্ম পরীক্ষা (৩০ সেকেন্ড)</button><button class="w rise" style="--i:6;margin-top:10px" onclick="nset('battery')">🔋 ব্যাটারি লিমিট বন্ধ করুন</button><button class="w rise" style="--i:6;margin-top:10px" onclick="nset('fullscreen')">📱 ফুল-স্ক্রিন অ্যালার্ম অনুমতি</button><button class="w rise" style="--i:6;margin-top:10px" onclick="nset('notif')">🔔 নোটিফিকেশন সেটিংস</button><button class="w rise" style="--i:6;margin-top:10px" onclick="perm()">নোটিফিকেশন অনুমতি</button>`}
+function tpl(k){S.tasks=TPL[k].map((x,i)=>({id:'t'+Date.now()+i,name:x[0],icon:x[1],color:COLORS[x[2]],start:x[3],end:x[4],days:[0,1,2,3,4,5,6]}));save();tab='home';render()}
+function testAlarm(){ring({id:'test',name:'টেস্ট অ্যালার্ম',icon:'⏰',test:1})}
+function openForm(id){
+ const t=S.tasks.find(x=>x.id===id);
+ F=t?{...t,days:[...t.days]}:{id:null,name:'',icon:ICONS[0],color:COLORS[S.tasks.length%6],start:nowMin()<1380?Math.ceil(nowMin()/30)*30:0,end:0,days:[0,1,2,3,4,5,6]};
+ if(!t)F.end=Math.min(F.start+60,1440);F.warned=false;drawForm();$('#sheet').classList.add('show')}
+const t2i=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
+function drawForm(msg){
+ $('#sh').innerHTML=`<div class="row sp"><h1 style="font-size:22px">${F.id?'কাজ এডিট':'নতুন কাজ ✨'}</h1><button class="sm" onclick="closeSheet()">✕</button></div>
+ <label>দ্রুত বেছে নিন</label><div class="chips">${PRE.map((p,i)=>`<span class="chip" onclick="rd();F.name='${p[0]}';F.icon='${p[1]}';drawForm()">${p[1]} ${p[0]}</span>`).join('')}</div>
+ <label>কাজের নাম</label><input id="fn" value="${esc(F.name)}" placeholder="যেমন: পড়াশোনা">
+ <label>আইকন</label><div class="chips">${ICONS.map(i=>`<span class="chip ${F.icon===i?'on':''}" onclick="rd();F.icon='${i}';drawForm()">${i}</span>`).join('')}</div>
+ <label>রঙ</label><div class="chips">${COLORS.map(c=>`<button class="dot ${F.color===c?'on':''}" style="background:${c}" onclick="rd();F.color='${c}';drawForm()"></button>`).join('')}</div>
+ <div class="row"><div style="flex:1"><label>শুরু</label><input id="fs" type="time" value="${t2i(F.start)}"></div><div style="flex:1"><label>শেষ</label><input id="fe" type="time" value="${F.end>=1440?'23:59':t2i(F.end)}"></div></div>
+ <div class="chips" style="margin-top:10px">${[30,60,90,120].map(v=>`<span class="chip" onclick="rd();F.end=Math.min(1439,F.start+${v});drawForm()">${dur(v)}</span>`).join('')}</div>
+ <label>রিপিট</label><div class="chips">${DAYS.map((d,i)=>`<span class="chip ${F.days.includes(i)?'on':''}" onclick="tg(${i})">${d}</span>`).join('')}</div>
+ ${msg?`<div class="warn">${msg}</div>`:''}
+ <div class="row" style="margin-top:22px">${F.id?`<button onclick="delT()" style="color:var(--bad)">মুছুন</button>`:''}<button class="p" style="flex:1;padding:14px" onclick="saveT()">${F.warned?'তবুও সেভ করুন':'সেভ করুন'}</button></div>`}
+function rd(){const n=$('#fn');if(!n)return;F.name=n.value;const a=$('#fs').value.split(':'),b=$('#fe').value.split(':');F.start=+a[0]*60+ +a[1];F.end=+b[0]*60+ +b[1]}
+function tg(i){rd();F.days=F.days.includes(i)?F.days.filter(x=>x!==i):[...F.days,i];drawForm()}
+function saveT(){rd();
+ if(!F.name.trim())return drawForm('কাজের নাম লিখুন।');
+ if(F.end<=F.start)return drawForm('শেষের সময় শুরুর পরে হতে হবে।');
+ if(!F.days.length)return drawForm('অন্তত একটি দিন বেছে নিন।');
+ const c=S.tasks.filter(o=>o.id!==F.id&&o.days.some(d=>F.days.includes(d))&&F.start<o.end&&o.start<F.end);
+ if(c.length&&!F.warned){F.warned=true;return drawForm('⚠️ সময় মিলছে: '+c.map(o=>esc(o.name)+' ('+tm(o.start)+'–'+tm(o.end)+')').join(', '))}
+ const t={id:F.id||'t'+Date.now(),name:F.name.trim(),icon:F.icon,color:F.color,start:F.start,end:F.end,days:F.days};
+ const i=S.tasks.findIndex(o=>o.id===t.id);i>=0?S.tasks[i]=t:S.tasks.push(t);save();closeSheet();tab='home';render()}
+function delT(){S.tasks=S.tasks.filter(o=>o.id!==F.id);save();closeSheet();render()}
+function closeSheet(){$('#sheet').classList.remove('show')}
+function ring(t){ringing=t;startBeep();
+ try{if(!t.test&&Notification.permission==='granted')new Notification('MyTime',{body:'এখন '+t.name+' করার সময়'})}catch(e){}
+ const o=$('#ov');o.innerHTML=`<div class="rp"><i></i><i></i><i></i>${t.icon}</div><div class="mu" style="margin-top:14px">${t.test?'':tm(t.start)}</div><h1>এখন ${esc(t.name)} করার সময়</h1>
+ <div class="btns"><button class="p" style="padding:16px;font-size:18px" onclick="act('start')">▶ Start</button><div class="row"><button style="flex:1" onclick="act('snz',5)">Snooze ৫ মি.</button><button style="flex:1" onclick="act('snz',10)">Snooze ১০ মি.</button></div><button onclick="act('skip')">Skip</button></div>`;o.classList.add('show')}
+function act(a,v){const t=ringing;stopBeep();$('#ov').classList.remove('show');ringing=null;if(t.test){render();return}
+ if(a==='start')setL(t.id,{s:'running'});else if(a==='skip')setL(t.id,{s:'skipped'});else snz={t,until:Date.now()+(v||S.profile.snooze)*60000};
+ nativeAfterAct(a,t,v);render()}
+function checkin(t){ringing=t;startBeep();const o=$('#ov');o.innerHTML=`<div class="rp"><i></i><i></i>${t.icon}</div><h1>${esc(t.name)} সম্পন্ন হয়েছে?</h1><div class="mu">সময় শেষ</div><div class="btns"><button class="p" style="padding:16px" onclick="ci('${t.id}','done')">✓ হ্যাঁ, সম্পন্ন</button><button onclick="ci('${t.id}','notdone')">না, হয়নি</button></div>`;o.classList.add('show')}
+function ci(id,s){stopBeep();ringing=null;$('#ov').classList.remove('show');setL(id,{s});render();if(s==='done')boom()}
+function finish(id){checkin(S.tasks.find(x=>x.id===id))}
+setInterval(()=>{if(!S.profile)return;
+ if(!ringing){
+  const m=nowMin(),T=today();
+  if(snz&&Date.now()>=snz.until){const t=snz.t;snz=null;return ring(t)}
+  for(const t of T){const l=L(t.id);
+   if(!l&&m>=t.start&&m<t.end&&!(snz&&snz.t.id===t.id)){ring(t);return}
+   if(l&&l.s==='running'&&m>=t.end){checkin(t);return}}
+ }
+ if(tab==='home'&&!$('#sheet').classList.contains('show')&&!ringing){if(mkSig()!==sig)render(false);else live()}
+},1000);
+/* ===== Native alarms (MyAlarm plugin) ===== */
+var MA=(window.Capacitor&&Capacitor.Plugins)?Capacitor.Plugins.MyAlarm:null,schT=null;
+const LOGO=z=>`<svg width="${z}" height="${z}" viewBox="0 0 108 108"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d5efc"/><stop offset=".6" stop-color="#b05cff"/><stop offset="1" stop-color="#ff7ab6"/></linearGradient></defs><rect width="108" height="108" rx="26" fill="url(#lg)"/><circle cx="54" cy="54" r="26" fill="none" stroke="#fff" stroke-width="6"/><path d="M54 54V38M54 54l12 7" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="82" cy="26" r="5" fill="#fff" opacity=".85"/></svg>`;
+function nativeInit(){if(!MA)return;try{MA.requestNotif();MA.setSnooze({min:S.profile?S.profile.snooze:5});schedNative();pullActions()}catch(e){}}
+function schedNative(){if(!MA)return;clearTimeout(schT);schT=setTimeout(()=>{try{if(!S.profile)return;
+ MA.setRepeating({alarms:S.tasks.map((t,i)=>({id:i+1,h:Math.floor(t.start/60)%24,m:t.start%60,days:t.days,title:'⏰ '+t.name,body:'এখন '+t.name+' করার সময়',tid:t.id}))})}catch(e){}},400)}
+async function pullActions(){if(!MA)return;try{const r=await MA.getActions();let n=0;(r.actions||[]).forEach(x=>{if(S.tasks.find(t=>t.id===x.tid)){setL(x.tid,{s:x.a==='start'?'running':'skipped'});n++}});if(n)render(false)}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullActions()});
+function nativeAfterAct(a,t,v){if(!MA)return;try{MA.stopAlarm();
+ if(a==='snz')MA.addOne({alarm:{id:9000,at:Date.now()+(v||S.profile.snooze)*60000,title:'⏰ '+t.name,body:'স্নুজ শেষ — এখন '+t.name+' করার সময়',tid:t.id}});
+ if(a==='start'){const e=new Date();e.setHours(0,0,0,0);e.setMinutes(t.end);if(e.getTime()>Date.now())MA.addOne({alarm:{id:9001,at:e.getTime(),title:'✅ '+t.name,body:t.name+' সম্পন্ন হয়েছে? অ্যাপ খুলে জানান',tid:''}})}}catch(e){}}
+function nativeTest(){if(!MA){alert('❌ নেটিভ প্লাগইন পাওয়া যায়নি');return}MA.addOne({alarm:{id:9100,at:Date.now()+30000,title:'⏰ টেস্ট অ্যালার্ম',body:'এটা ৩০ সেকেন্ডের টেস্ট',tid:''}});alert('৩০ সেকেন্ড পর অ্যালার্ম বাজবে। এখন স্ক্রিন বন্ধ করে দেখুন।')}
+function nset(k){try{MA.openSettings({kind:k})}catch(e){}}
+/* ===== Focus ===== */
+let FC={m:25,end:0,on:false};
+const bd=x=>String(x).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]),p0=n=>String(n).padStart(2,'0');
+function fcTxt(){const l=FC.on?Math.max(0,FC.end-Date.now()):FC.m*60000;return bd(p0(Math.floor(l/60000))+':'+p0(Math.floor(l/1000)%60))}
+function focus(){const n=(S.focus||{})[dkey()]||0;
+ return `<div class="top rise"><div><h1>ফোকাস ⏱️</h1><div class="mu">এক মনে কাজ করুন, বিরতি নিন</div></div>${LOGO(42)}</div>
+ <div class="glass rise" style="--i:1;margin-top:18px;text-align:center"><div class="clk" id="fct" style="font-size:64px;margin-top:6px">${fcTxt()}</div>
+ <div class="chips" style="justify-content:center;margin:16px 0">${[15,25,45].map(v=>`<span class="chip ${FC.m===v?'on':''}" onclick="if(!FC.on){FC.m=${v};render(false)}">${bd(v)} মি.</span>`).join('')}</div>
+ <button class="p w" style="padding:15px" onclick="fcToggle()">${FC.on?'⏹ থামান':'▶ শুরু করুন'}</button></div>
+ <div class="q rise" style="--i:2">আজ সম্পন্ন সেশন: <b>${bd(n)}</b> 🔥</div>`}
+function fcToggle(){if(FC.on){FC.on=false;try{MA.removeOne({id:9200})}catch(e){}}else{FC.on=true;FC.end=Date.now()+FC.m*60000;try{MA.addOne({alarm:{id:9200,at:FC.end,title:'🎯 ফোকাস শেষ',body:'দারুণ! এবার একটু বিরতি নিন',tid:''}})}catch(e){}}render(false)}
+setInterval(()=>{if(!FC.on)return;if(Date.now()>=FC.end){FC.on=false;S.focus=S.focus||{};S.focus[dkey()]=(S.focus[dkey()]||0)+1;save();if(tab==='foc')render(false);boom();return}const e=$('#fct');if(e)e.textContent=fcTxt()},500);
+if(S.profile)nativeInit();
+render();live();
+</script>
+</body>
+</html>
